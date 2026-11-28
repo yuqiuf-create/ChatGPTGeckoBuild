@@ -32,9 +32,17 @@ jobs:
           cache: false
       - name: Install build tools
         run: |
-          brew install ninja llvm libarchive pkg-config meson
+          brew install ninja llvm lld libarchive pkg-config meson
           echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix lld)/bin" >> "$GITHUB_PATH"
           echo "$(brew --prefix libarchive)/bin" >> "$GITHUB_PATH"
+      - name: Verify Linux ARM64 cross linker
+        run: |
+          command -v ld.lld
+          ld.lld --version
+          printf 'void probe(void) {}\n' > "$RUNNER_TEMP/lld-probe.c"
+          "$(brew --prefix llvm)/bin/clang" -target aarch64-linux-gnu -fuse-ld=lld -nostdlib -shared -fPIC "$RUNNER_TEMP/lld-probe.c" -o "$RUNNER_TEMP/lld-probe.so"
+          file "$RUNNER_TEMP/lld-probe.so"
       - name: Build native libraries
         run: |
           cp src/ios/Configs/ProviderCustomization.xcconfig.example src/ios/Configs/ProviderCustomization.xcconfig
