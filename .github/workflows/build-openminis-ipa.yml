@@ -64,7 +64,8 @@ jobs:
           test -d "$APP"
           EXEC=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")
           test -f "$APP/$EXEC"
-          xcrun lipo -verify_arch arm64 "$APP/$EXEC"
+          xcrun lipo "$APP/$EXEC" -verify_arch arm64
+          xcrun lipo "$APP/$EXEC" -info
           mkdir -p "$RUNNER_TEMP/ipa/Payload" "$RUNNER_TEMP/output"
           ditto "$APP" "$RUNNER_TEMP/ipa/Payload/Minis.app"
           cd "$RUNNER_TEMP/ipa"
